@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MP3 STUDIO RBX - BLACK PREMIUM • AUDIO MASTERING</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0d12;
+      --card-bg: #12161f;
+      --border-subtle: #232834;
+      --btn-secondary-bg: #1d222d;
+      --btn-secondary-border: #2f3646;
+      --text-primary: #f8fafc;
+      --text-secondary: #8b94a5;
+      --text-muted: #5a6375;
+      --accent-green: #34d399;
+      --gradient-start: #eef1f5;
+      --gradient-end: #cfd6e0;
+      --gradient-text: #0b0d12;
+    }
+
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body { background-color: var(--bg-main); color: var(--text-primary); min-height: 100vh; }
+
+    .card { background: var(--card-bg); border: 1px solid var(--border-subtle); border-radius: 16px; }
+
+    .btn-secondary { background: var(--btn-secondary-bg); border: 1px solid var(--btn-secondary-border); color: var(--text-primary); transition: all 0.2s ease; }
+    .btn-secondary:hover { background: #242a38; border-color: #3a4254; }
+    .btn-secondary:active { background: #1a1e28; }
+
+    .btn-primary { background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%); color: var(--gradient-text); font-weight: 700; transition: all 0.2s ease; }
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-primary:active { filter: brightness(0.98); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .tab-active { background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%); color: var(--gradient-text); font-weight: 700; }
+    .tab-inactive { background: var(--btn-secondary-bg); border: 1px solid var(--btn-secondary-border); color: var(--text-primary); }
+
+    .input-field { background: var(--bg-main); border: 1px solid var(--border-subtle); color: var(--text-primary); border-radius: 10px; }
+    .input-field:focus { outline: none; border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15); }
+
+    .drop-zone { border: 2px dashed var(--border-subtle); border-radius: 14px; background: var(--bg-main); transition: all 0.2s ease; }
+    .drop-zone.drag-over { border-color: var(--accent-green); background: rgba(52, 211, 153, 0.05); }
+    .drop-zone.has-file { border-color: var(--accent-green); background: rgba(52, 211, 153, 0.03); }
+
+    .slider-track { -webkit-appearance: none; appearance: none; background: var(--bg-main); border-radius: 9999px; height: 6px; }
+    .slider-track::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%); cursor: pointer; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.3); transition: transform 0.15s ease; }
+    .slider-track::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .slider-track::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%); cursor: pointer; border: none; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    .slider-track:focus-visible { outline: none; }
+    .slider-track:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.4), 0 2px 8px rgba(0,0,0,0.3); }
+
+    .preset-btn { background: var(--btn-secondary-bg); border: 1px solid var(--btn-secondary-border); color: var(--text-primary); border-radius: 10px; transition: all 0.15s ease; }
+    .preset-btn:hover { background: #242a38; border-color: var(--accent-green); }
+    .preset-btn.active { background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%); color: var(--gradient-text); border-color: transparent; font-weight: 700; }
+
+    .tag-auto { background: rgba(52, 211, 153, 0.12); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.25); }
+
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-subtle), transparent); }
+
+    .audio-player { background: var(--bg-main); border: 1px solid var(--border-subtle); border-radius: 12px; }
+    .audio-player::-webkit-media-controls-panel { background: var(--card-bg); }
+
+    .toast { animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .processing-overlay { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .spinner { animation: spin 1s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #3a4254; }
+
+    .focus-ring:focus-visible { outline: none; ring: 2px; ring-color: var(--accent-green); ring-offset: 2px; ring-offset-color: var(--bg-main); }
+
+    @media (max-width: 640px) { .card { border-radius: 12px; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="px-4 py-8 md:py-12 text-center border-b border-[var(--border-subtle)]">
+    <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-2">MP3 STUDIO RBX</h1>
+    <p class="text-xs md:text-sm uppercase tracking-widest text-[var(--text-secondary)]">BLACK PREMIUM <span class="mx-2">•</span> AUDIO MASTERING</p>
+    <div class="divider mt-6 md:mt-8 max-w-[540px] mx-auto"></div>
+  </header>
+
+  <main class="flex-1 px-4 py-6 md:py-10 flex flex-col items-center">
+    <div class="w-full max-w-[540px] space-y-6">
+      <div id="sessionCard" class="card p-4 md:p-5 hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p id="userName" class="font-semibold text-base md:text-lg"></p>
+            <p class="text-xs text-[var(--text-secondary)] uppercase tracking-wider">CLIENTE</p>
+          </div>
+          <button id="logoutBtn" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap focus-ring">SALIR</button>
+        </div>
+      </div>
+
+      <div id="loginScreen" class="card p-6 md:p-8 text-center hidden">
+        <h2 class="text-xl md:text-2xl font-bold mb-2">INICIAR SESIÓN</h2>
+        <p class="text-sm text-[var(--text-secondary)] mb-6">Ingresa tu nombre de usuario</p>
+        <form id="loginForm" class="space-y-4">
+          <input type="text" id="loginInput" class="input-field w-full px-4 py-3.5 text-center text-base md:text-lg placeholder-[var(--text-muted)]" placeholder="NOMBRE DE USUARIO" autocomplete="username" required maxlength="20">
+          <button type="submit" class="btn-primary w-full py-3.5 rounded-xl text-base font-semibold focus-ring">ENTRAR</button>
+        </form>
+      </div>
+
+      <div id="processorCard" class="card p-5 md:p-6 hidden">
+        <div class="mb-6">
+          <h2 class="text-lg md:text-xl font-bold mb-1.5">Procesador MP3</h2>
+          <p class="text-xs text-[var(--text-secondary)]">Master Boost automático en cada audio. No necesitas aumentar la barra para activarlo.</p>
+        </div>
+
+        <div class="flex gap-2 mb-6" role="tablist">
+          <button id="tabFile" role="tab" aria-selected="true" class="tab-active flex-1 py-3 rounded-xl text-sm font-medium focus-ring transition-all">SUBIR ARCHIVO</button>
+          <button id="tabLink" role="tab" aria-selected="false" class="tab-inactive flex-1 py-3 rounded-xl text-sm font-medium focus-ring transition-all">VÍA ENLACE</button>
+        </div>
+
+        <div id="fileUploadArea" class="drop-zone p-8 text-center cursor-pointer mb-6" role="button" tabindex="0" aria-label="Seleccionar archivo de audio">
+          <svg class="w-12 h-12 mx-auto text-[var(--text-muted)] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+          <p class="font-medium text-base mb-1">SELECCIONAR AUDIO</p>
+          <p class="text-xs text-[var(--text-secondary)] mb-3">Sube tu MP3 desde el celular o PC</p>
+          <p id="fileStatus" class="text-xs text-[var(--text-muted)]">Ningún archivo seleccionado</p>
+          <input type="file" id="fileInput" accept="audio/mp3,audio/mpeg,audio/wav,audio/ogg,audio/flac,audio/aac,audio/m4a" class="hidden" aria-hidden="true">
+        </div>
+
+        <div id="fileInfo" class="hidden p-4 rounded-xl bg-[var(--bg-main)] border border-[var(--border-subtle)] mb-6">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0 flex items-center gap-3">
+              <svg class="w-10 h-10 text-[var(--accent-green)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 01-9 9M9.75 9.75c0 .414-.168.75-.375.75S9 10.164 9 9.75 9.168 9 9.375 9s.375.336.375.75zm-.375 0h.008v.015h-.008V9.75zm5.625 0c0 .414-.168.75-.375.75s-.375-.336-.375-.75.168-.75.375-.75.375.336.375.75zm-.375 0h.008v.015h-.008V9.75z" /></svg>
+              <div class="min-w-0"><p id="fileName" class="font-medium truncate"></p><p id="fileDetails" class="text-xs text-[var(--text-secondary)]"></p></div>
+            </div>
+            <button id="removeFile" class="btn-secondary p-2 rounded-xl text-xs flex items-center gap-1 focus-ring whitespace-nowrap" aria-label="Eliminar archivo"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg><span>QUITAR</span></button>
+          </div>
+        </div>
+
+        <div id="linkInputArea" class="hidden mb-6">
+          <div class="flex gap-2">
+            <input type="url" id="linkInput" class="input-field flex-1 px-4 py-3.5 text-base placeholder-[var(--text-muted)]" placeholder="https://ejemplo.com/audio.mp3" aria-label="URL directa del audio">
+            <button id="loadLinkBtn" class="btn-secondary px-5 py-3.5 rounded-xl text-sm font-medium whitespace-nowrap focus-ring">CARGAR</button>
+          </div>
+          <p class="text-xs text-[var(--text-secondary)] mt-2">Debe ser un enlace directo al archivo de audio (MP3, WAV, OGG, etc.)</p>
+        </div>
+
+        <div id="linkInfo" class="hidden p-4 rounded-xl bg-[var(--bg-main)] border border-[var(--border-subtle)] mb-6">
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex-1 min-w-0 flex items-center gap-3">
+              <svg class="w-10 h-10 text-[var(--accent-green)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+              <div class="min-w-0"><p id="linkName" class="font-medium truncate"></p><p id="linkDetails" class="text-xs text-[var(--text-secondary)]"></p></div>
+            </div>
+            <button id="removeLink" class="btn-secondary p-2 rounded-xl text-xs flex items-center gap-1 focus-ring whitespace-nowrap" aria-label="Eliminar enlace"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg><span>QUITAR</span></button>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-5">
+          <div class="flex items-center justify-between mb-1.5"><h3 class="text-xs font-semibold uppercase tracking-wider">SPEED MANUAL</h3><span class="text-xs font-medium text-[var(--accent-green)]">LIBRE</span></div>
+          <p class="text-xs text-[var(--text-secondary)] mb-4">Velocidad mayor que cero, sin máximo fijo.</p>
+          <div class="flex flex-col items-center gap-3">
+            <input type="number" id="speedManual" class="input-field w-full md:w-48 text-center text-2xl md:text-3xl font-bold py-3 px-4" value="1" step="0.0001" min="0.0001" aria-label="Velocidad manual">
+            <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Presets de velocidad">
+              <button type="button" class="preset-btn px-4 py-2 rounded-xl text-sm font-medium focus-ring" data-speed="0.5">0.5</button>
+              <button type="button" class="preset-btn px-4 py-2 rounded-xl text-sm font-medium focus-ring active" data-speed="1">1</button>
+              <button type="button" class="preset-btn px-4 py-2 rounded-xl text-sm font-medium focus-ring" data-speed="1.5">1.5</button>
+              <button type="button" class="preset-btn px-4 py-2 rounded-xl text-sm font-medium focus-ring" data-speed="2">2</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-5">
+          <div class="flex items-center justify-between mb-1.5"><h3 class="text-xs font-semibold uppercase tracking-wider">BASS PUNCH</h3><span id="bassValue" class="text-sm font-mono font-medium tabular-nums">0</span></div>
+          <input type="range" id="bassPunch" class="slider-track w-full" min="0" max="50" value="0" step="1" aria-label="Bass Punch">
+          <div class="flex justify-between mt-2 text-xs text-[var(--text-muted)] px-1"><span>0</span><span>25</span><span>50</span></div>
+          <div class="flex justify-center gap-2 mt-4" role="group" aria-label="Controles de Bass Punch">
+            <button type="button" id="bassMinus" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium focus-ring">− 1</button>
+            <button type="button" id="bassReset" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium focus-ring">RESET</button>
+            <button type="button" id="bassPlus" class="btn-secondary px-4 py-2 rounded-xl text-sm font-medium focus-ring">+ 1</button>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-5">
+          <div class="flex items-center justify-between mb-1.5"><h3 class="text-xs font-semibold uppercase tracking-wider">VOLUMEN</h3><span id="volumeValue" class="text-sm font-mono font-medium">100%</span></div>
+          <input type="range" id="volume" class="slider-track w-full" min="0" max="200" value="100" step="1" aria-label="Volumen">
+        </div>
+
+        <div class="card p-5 mb-5">
+          <p class="text-xs text-[var(--text-secondary)] uppercase tracking-wider mb-2">PLAYBACK SPEED PARA ROBLOX</p>
+          <div class="text-center">
+            <p id="playbackSpeed" class="text-4xl md:text-5xl font-bold font-mono tracking-tight">1.000000</p>
+            <button id="copyPlayback" class="btn-secondary mt-4 px-5 py-2.5 rounded-xl text-sm font-medium focus-ring whitespace-nowrap flex items-center gap-2 mx-auto" aria-label="Copiar Playback Speed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 00-1.5.124m15.75 10.125H18a4.5 4.5 0 00-4.5-4.5 4.5 4.5 0 00-4.5 4.5m9 0H3.375c0-.621.504-1.125 1.125-1.125H15a2.25 2.25 0 002.25-2.25V6.75c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125v13.5z" /></svg>
+              COPIAR PLAYBACK SPEED
+            </button>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-6">
+          <div class="flex items-center justify-between mb-1.5"><h3 class="text-xs font-semibold uppercase tracking-wider">MASTER BOOST</h3><span class="tag-auto text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full">AUTOMÁTICO</span></div>
+          <p class="text-xs text-[var(--text-secondary)]">Compresión, normalización de sonoridad y control de picos integrados.</p>
+        </div>
+
+        <button id="processBtn" class="btn-primary w-full py-4 rounded-xl text-base md:text-lg font-semibold focus-ring disabled:opacity-50" disabled>PROCESAR MP3</button>
+
+        <div id="processingOverlay" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4 processing-overlay">
+          <div class="card w-full max-w-md p-8 text-center">
+            <div class="flex justify-center mb-6"><div class="w-16 h-16 border-4 border-[var(--border-subtle)] border-t-[var(--accent-green)] rounded-full spinner"></div></div>
+            <h3 class="text-lg font-bold mb-2">PROCESANDO AUDIO</h3>
+            <p id="processingStatus" class="text-sm text-[var(--text-secondary)] mb-6">Iniciando...</p>
+            <div class="w-full bg-[var(--bg-main)] rounded-full h-2 overflow-hidden"><div id="progressBar" class="bg-[var(--accent-green)] h-full rounded-full transition-all duration-300" style="width: 0%"></div></div>
+            <p id="progressText" class="text-xs text-[var(--text-muted)] mt-3">0%</p>
+          </div>
+        </div>
+
+        <div id="resultArea" class="hidden mt-6 space-y-4">
+          <div class="audio-player p-4"><audio id="resultAudio" controls class="w-full" style="height: 48px;"></audio></div>
+          <div class="flex gap-3">
+            <button id="downloadBtn" class="btn-primary flex-1 py-3.5 rounded-xl text-base font-semibold focus-ring">DESCARGAR MP3 PROCESADO</button>
+            <button id="processAnotherBtn" class="btn-secondary flex-1 py-3.5 rounded-xl text-base font-semibold focus-ring">OTRO ARCHIVO</button>
+          </div>
+        </div>
+
+        <div id="errorToast" class="hidden fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 toast max-w-sm">
+          <div class="card p-4 border-l-4 border-red-500 flex items-start gap-3">
+            <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+            <div class="flex-1"><p class="font-medium text-sm">Error</p><p id="errorMessage" class="text-xs text-[var(--text-secondary)] mt-0.5"></p></div>
+            <button id="closeError" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1" aria-label="Cerrar error"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+        </div>
+
+        <div id="successToast" class="hidden fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 toast max-w-sm">
+          <div class="card p-4 border-l-4 border-[var(--accent-green)] flex items-start gap-3">
+            <svg class="w-5 h-5 text-[var(--accent-green)] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+            <div class="flex-1"><p class="font-medium text-sm">¡Listo!</p><p id="successMessage" class="text-xs text-[var(--text-secondary)] mt-0.5"></p></div>
+            <button id="closeSuccess" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1" aria-label="Cerrar"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="px-4 py-6 md:py-8 text-center border-t border-[var(--border-subtle)]">
+    <p class="text-xs text-[var(--text-muted)] uppercase tracking-wider">MP3 STUDIO RBX <span class="mx-1">•</span> BLACK PREMIUM</p>
+  </footer>
+
+  <script>
+    const state = { user: null, audioFile: null, audioBuffer: null, audioDuration: 0, processedBlob: null, processedUrl: null, isProcessing: false };
+
+    const els = { sessionCard: document.getElementById('sessionCard'), loginScreen: document.getElementById('loginScreen'), processorCard: document.getElementById('processorCard'), userName: document.getElementById('userName'), logoutBtn: document.getElementById('logoutBtn'), loginForm: document.getElementById('loginForm'), loginInput: document.getElementById('loginInput'), tabFile: document.getElementById('tabFile'), tabLink: document.getElementById('tabLink'), fileUploadArea: document.getElementById('fileUploadArea'), fileInput: document.getElementById('fileInput'), fileStatus: document.getElementById('fileStatus'), fileInfo: document.getElementById('fileInfo'), fileName: document.getElementById('fileName'), fileDetails: document.getElementById('fileDetails'), removeFile: document.getElementById('removeFile'), linkInputArea: document.getElementById('linkInputArea'), linkInput: document.getElementById('linkInput'), loadLinkBtn: document.getElementById('loadLinkBtn'), linkInfo: document.getElementById('linkInfo'), linkName: document.getElementById('linkName'), linkDetails: document.getElementById('linkDetails'), removeLink: document.getElementById('removeLink'), speedManual: document.getElementById('speedManual'), presetBtns: document.querySelectorAll('[data-speed]'), bassPunch: document.getElementById('bassPunch'), bassValue: document.getElementById('bassValue'), bassMinus: document.getElementById('bassMinus'), bassPlus: document.getElementById('bassPlus'), bassReset: document.getElementById('bassReset'), volume: document.getElementById('volume'), volumeValue: document.getElementById('volumeValue'), playbackSpeed: document.getElementById('playbackSpeed'), copyPlayback: document.getElementById('copyPlayback'), processBtn: document.getElementById('processBtn'), processingOverlay: document.getElementById('processingOverlay'), processingStatus: document.getElementById('processingStatus'), progressBar: document.getElementById('progressBar'), progressText: document.getElementById('progressText'), resultArea: document.getElementById('resultArea'), resultAudio: document.getElementById('resultAudio'), downloadBtn: document.getElementById('downloadBtn'), processAnotherBtn: document.getElementById('processAnotherBtn'), errorToast: document.getElementById('errorToast'), errorMessage: document.getElementById('errorMessage'), closeError: document.getElementById('closeError'), successToast: document.getElementById('successToast'), successMessage: document.getElementById('successMessage'), closeSuccess: document.getElementById('closeSuccess') };
+
+    function formatDuration(s) { const m = Math.floor(s/60), sec = Math.floor(s%60), ms = Math.floor((s%1)*1000); return `${m}:${sec.toString().padStart(2,'0')}.${ms.toString().padStart(3,'0')}`; }
+    function formatFileSize(b) { if(b<1024) return `${b} B`; if(b<1024*1024) return `${(b/1024).toFixed(1)} KB`; return `${(b/(1024*1024)).toFixed(2)} MB`; }
+    function showToast(el, msgEl, msg) { msgEl.textContent = msg; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'),5000); }
+    function hideToast(el) { el.classList.add('hidden'); }
+    function setPresetActive(speed) { els.presetBtns.forEach(b=>{const bs=parseFloat(b.dataset.speed); b.classList.toggle('active', Math.abs(bs-speed)<0.0001);}); }
+    function updatePlaybackSpeed() { const s=parseFloat(els.speedManual.value)||1; els.playbackSpeed.textContent=(1/s).toFixed(6); }
+    function validateSpeed(v) { const n=parseFloat(v); return !isNaN(n)&&n>0; }
+    function enableProcessButton() { els.processBtn.disabled = !(state.audioBuffer && validateSpeed(els.speedManual.value) && !state.isProcessing); }
+
+    function saveSession(u) { localStorage.setItem('mp3StudioUser', JSON.stringify({name:u, timestamp:Date.now()})); }
+    function loadSession() { try { const s=localStorage.getItem('mp3StudioUser'); if(s){const d=JSON.parse(s); if(d.name&&d.timestamp&&Date.now()-d.timestamp<30*24*60*60*1000) return d.name; }} catch(e) {} return null; }
+    function clearSession() { localStorage.removeItem('mp3StudioUser'); }
+    function showLogin() { els.sessionCard.classList.add('hidden'); els.processorCard.classList.add('hidden'); els.loginScreen.classList.remove('hidden'); els.loginInput.focus(); }
+    function showApp(u) { state.user=u; els.userName.textContent=u; els.loginScreen.classList.add('hidden'); els.sessionCard.classList.remove('hidden'); els.processorCard.classList.remove('hidden'); }
+
+    function resetFileState() { state.audioFile=null; state.audioBuffer=null; state.audioDuration=0; state.processedBlob=null; if(state.processedUrl){URL.revokeObjectURL(state.processedUrl); state.processedUrl=null;} els.fileInfo.classList.add('hidden'); els.fileUploadArea.classList.remove('has-file'); els.fileStatus.textContent='Ningún archivo seleccionado'; els.linkInfo.classList.add('hidden'); els.linkInput.value=''; els.resultArea.classList.add('hidden'); if(els.resultAudio.src){els.resultAudio.pause(); els.resultAudio.src='';} enableProcessButton(); }
+
+    async function loadAudioFile(file) { if(!file.type.startsWith('audio/')&&!file.name.match(/\.(mp3|wav|ogg|flac|aac|m4a)$/i)) throw new Error('Formato de audio inválido'); els.fileStatus.textContent='Cargando...'; els.fileUploadArea.classList.add('has-file'); try { const ab=await file.arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const abuf=await ac.decodeAudioData(ab); await ac.close(); state.audioFile=file; state.audioBuffer=abuf; state.audioDuration=abuf.duration; els.fileName.textContent=file.name; els.fileDetails.textContent=`${formatFileSize(file.size)} • ${formatDuration(abuf.duration)} • ${abuf.sampleRate.toLocaleString()} Hz • ${abuf.numberOfChannels} ch`; els.fileInfo.classList.remove('hidden'); els.fileUploadArea.classList.add('has-file'); els.fileStatus.textContent='Archivo cargado correctamente'; enableProcessButton(); } catch(e) { els.fileUploadArea.classList.remove('has-file'); throw new Error('No se pudo decodificar: '+e.message); } }
+
+    async function loadAudioFromUrl(url) { els.loadLinkBtn.disabled=true; els.loadLinkBtn.textContent='CARGANDO...'; try { const res=await fetch(url,{mode:'cors'}); if(!res.ok) throw new Error(`HTTP ${res.status}`); const ab=await res.arrayBuffer(); const ac=new (window.AudioContext||window.webkitAudioContext)(); const abuf=await ac.decodeAudioData(ab); await ac.close(); const fn=url.split('/').pop().split('?')[0]||'audio.mp3'; const blob=new Blob([ab],{type:'audio/mpeg'}); const file=new File([blob],fn,{type:'audio/mpeg'}); state.audioFile=file; state.audioBuffer=abuf; state.audioDuration=abuf.duration; els.linkName.textContent=fn; els.linkDetails.textContent=`${formatFileSize(blob.size)} • ${formatDuration(abuf.duration)} • ${abuf.sampleRate.toLocaleString()} Hz • ${abuf.numberOfChannels} ch`; els.linkInfo.classList.remove('hidden'); els.linkInputArea.classList.add('hidden'); enableProcessButton(); showToast(els.successToast,els.successMessage,'Audio cargado desde enlace'); } catch(e) { if(e.name==='TypeError'&&e.message.includes('CORS')) throw new Error('CORS bloqueado. El servidor debe permitir Access-Control-Allow-Origin: *'); throw new Error('Error cargando: '+e.message); } finally { els.loadLinkBtn.disabled=false; els.loadLinkBtn.textContent='CARGAR'; } }
+
+    async function processAudio() { if(!state.audioBuffer||state.isProcessing) return; const speed=parseFloat(els.speedManual.value), bass=parseInt(els.bassPunch.value), vol=parseInt(els.volume.value)/100; if(!validateSpeed(speed)){showToast(els.errorToast,els.errorMessage,'Velocidad > 0'); return;} state.isProcessing=true; els.processBtn.disabled=true; els.processingOverlay.classList.remove('hidden'); els.resultArea.classList.add('hidden'); try { updateProgress(5,'Iniciando...'); const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:state.audioBuffer.sampleRate}); updateProgress(15,'Configurando...'); const outDur=state.audioBuffer.duration/speed; const octx=new OfflineAudioContext(state.audioBuffer.numberOfChannels, Math.ceil(outDur*ac.sampleRate), ac.sampleRate); const src=octx.createBufferSource(); src.buffer=state.audioBuffer; src.playbackRate.value=speed; const gain=octx.createGain(); gain.gain.value=vol; const bassF=octx.createBiquadFilter(); bassF.type='lowshelf'; bassF.frequency.value=90; bassF.gain.value=bass*1.5; const comp=octx.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=12; comp.ratio.value=4; comp.attack.value=0.003; comp.release.value=0.25; const lim=octx.createDynamicsCompressor(); lim.threshold.value=-1; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.05; src.connect(bassF); bassF.connect(gain); gain.connect(comp); comp.connect(lim); lim.connect(octx.destination); src.start(0); updateProgress(30,'Renderizando...'); const rendered=await octx.startRendering(); updateProgress(70,'Codificando MP3...'); const mp3Blob=await encodeToMP3(rendered, p=>updateProgress(70+p*0.25,'Codificando...')); updateProgress(95,'Finalizando...'); state.processedBlob=mp3Blob; state.processedUrl=URL.createObjectURL(mp3Blob); els.resultAudio.src=state.processedUrl; const oname=state.audioFile.name.replace(/\.[^/.]+$/,''); const sstr=speed.toString().replace('.','_'); const dname=`${oname}_speed${sstr}_bass${bass}_vol${vol*100}.mp3`; els.downloadBtn.onclick=()=>downloadFile(state.processedUrl,dname); els.resultArea.classList.remove('hidden'); els.processingOverlay.classList.add('hidden'); updateProgress(100,'¡Completado!'); showToast(els.successToast,els.successMessage,`MP3: ${dname}`); els.resultArea.scrollIntoView({behavior:'smooth',block:'nearest'}); } catch(e) { console.error(e); showToast(els.errorToast,els.errorMessage,'Error: '+e.message); els.processingOverlay.classList.add('hidden'); } finally { state.isProcessing=false; enableProcessButton(); } }
+
+    function updateProgress(p,s) { els.progressBar.style.width=p+'%'; els.progressText.textContent=Math.round(p)+'%'; els.processingStatus.textContent=s; }
+
+    function encodeToMP3(buf, onProg) { return new Promise((res,rej)=>{ try { const sr=buf.sampleRate, ch=buf.numberOfChannels, len=buf.length; const pcm=new Int16Array(len*ch); for(let c=0;c<ch;c++){ const cd=buf.getChannelData(c); for(let i=0;i<len;i++){ const sm=Math.max(-1,Math.min(1,cd[i])); pcm[i*ch+c]=sm<0?sm*0x8000:sm*0x7FFF; } } const enc=new lamejs.Mp3Encoder(ch,sr,192); const bs=1152; const out=[]; for(let i=0;i<pcm.length;i+=bs*ch){ const chunk=pcm.subarray(i,i+bs*ch); const mp3b=enc.encodeBuffer(chunk); if(mp3b.length) out.push(mp3b); if(onProg&&i%(bs*ch*10)===0) onProg(Math.min(i/pcm.length,1)); } const flush=enc.flush(); if(flush.length) out.push(flush); onProg?.(1); res(new Blob(out,{type:'audio/mpeg'})); } catch(e){ rej(e); } }); }
+
+    function downloadFile(u,fn) { const a=document.createElement('a'); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+
+    els.loginForm.addEventListener('submit',e=>{e.preventDefault(); const n=els.loginInput.value.trim().toLowerCase(); if(n){saveSession(n); showApp(n);}});
+    els.logoutBtn.addEventListener('click',()=>{clearSession(); resetFileState(); showLogin();});
+
+    function setTab(t) { if(t==='file'){ els.tabFile.classList.add('tab-active'); els.tabFile.classList.remove('tab-inactive'); els.tabFile.setAttribute('aria-selected','true'); els.tabLink.classList.add('tab-inactive'); els.tabLink.classList.remove('tab-active'); els.tabLink.setAttribute('aria-selected','false'); els.fileUploadArea.classList.remove('hidden'); els.linkInputArea.classList.add('hidden'); } else { els.tabLink.classList.add('tab-active'); els.tabLink.classList.remove('tab-inactive'); els.tabLink.setAttribute('aria-selected','true'); els.tabFile.classList.add('tab-inactive'); els.tabFile.classList.remove('tab-active'); els.tabFile.setAttribute('aria-selected','false'); els.linkInputArea.classList.remove('hidden'); els.fileUploadArea.classList.add('hidden'); } }
+    els.tabFile.addEventListener('click',()=>setTab('file'));
+    els.tabLink.addEventListener('click',()=>setTab('link'));
+
+    els.fileUploadArea.addEventListener('click',()=>els.fileInput.click());
+    els.fileUploadArea.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();els.fileInput.click();}});
+    els.fileInput.addEventListener('change',async e=>{const f=e.target.files[0]; if(f){try{await loadAudioFile(f);}catch(err){showToast(els.errorToast,els.errorMessage,err.message);resetFileState();}} els.fileInput.value='';});
+
+    ['dragenter','dragover'].forEach(ev=>els.fileUploadArea.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();els.fileUploadArea.classList.add('drag-over');}));
+    ['dragleave','drop'].forEach(ev=>els.fileUploadArea.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();els.fileUploadArea.classList.remove('drag-over');}));
+    els.fileUploadArea.addEventListener('drop',async e=>{const f=e.dataTransfer.files[0]; if(f){els.fileInput.files=e.dataTransfer.files; try{await loadAudioFile(f);}catch(err){showToast(els.errorToast,els.errorMessage,err.message);resetFileState();}}});
+    els.removeFile.addEventListener('click',e=>{e.stopPropagation();resetFileState();});
+
+    els.loadLinkBtn.addEventListener('click',async()=>{const u=els.linkInput.value.trim(); if(!u){showToast(els.errorToast,els.errorMessage,'URL inválida'); return;} try{await loadAudioFromUrl(u);}catch(err){showToast(els.errorToast,els.errorMessage,err.message);}});
+    els.linkInput.addEventListener('keydown',e=>{if(e.key==='Enter')els.loadLinkBtn.click();});
+    els.removeLink.addEventListener('click',e=>{e.stopPropagation();resetFileState();els.linkInputArea.classList.remove('hidden');});
+
+    els.speedManual.addEventListener('input',()=>{updatePlaybackSpeed();setPresetActive(parseFloat(els.speedManual.value));enableProcessButton();});
+    els.speedManual.addEventListener('blur',()=>{const v=parseFloat(els.speedManual.value); if(!validateSpeed(v)){els.speedManual.value='1';updatePlaybackSpeed();setPresetActive(1);} enableProcessButton();});
+    els.presetBtns.forEach(b=>b.addEventListener('click',()=>{const s=parseFloat(b.dataset.speed);els.speedManual.value=s;updatePlaybackSpeed();setPresetActive(s);enableProcessButton();}));
+
+    // BASS PUNCH: rango fijo de 0 a 50, avanzando de 1 en 1.
+    function updBass() {
+      const parsed = Number.parseInt(els.bassPunch.value, 10);
+      const value = Number.isFinite(parsed) ? Math.max(0, Math.min(50, parsed)) : 0;
+      els.bassPunch.value = String(value);
+      els.bassValue.textContent = String(value); // Muestra 0, 1, 2... 50; nunca agrega un signo +.
+      els.bassPunch.setAttribute('min', '0');
+      els.bassPunch.setAttribute('max', '50');
+      els.bassPunch.setAttribute('step', '1');
+    }
+
+    els.bassPunch.addEventListener('input', updBass);
+    els.bassMinus.addEventListener('click', () => {
+      els.bassPunch.value = String(Math.max(0, Number(els.bassPunch.value) - 1));
+      updBass();
+    });
+    els.bassPlus.addEventListener('click', () => {
+      els.bassPunch.value = String(Math.min(50, Number(els.bassPunch.value) + 1));
+      updBass();
+    });
+    els.bassReset.addEventListener('click', () => {
+      els.bassPunch.value = '0';
+      updBass();
+    });
+
+    els.volume.addEventListener('input',()=>{els.volumeValue.textContent=els.volume.value+'%';});
+
+    els.copyPlayback.addEventListener('click',async()=>{const t=els.playbackSpeed.textContent; try{await navigator.clipboard.writeText(t); const o=els.copyPlayback.innerHTML; els.copyPlayback.innerHTML=`<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg> ¡COPIADO!`; els.copyPlayback.classList.add('bg-[var(--accent-green)]','border-[var(--accent-green)]'); els.copyPlayback.classList.remove('btn-secondary'); setTimeout(()=>{els.copyPlayback.innerHTML=o;els.copyPlayback.classList.remove('bg-[var(--accent-green)]','border-[var(--accent-green)]');els.copyPlayback.classList.add('btn-secondary');},1500);}catch(e){showToast(els.errorToast,els.errorMessage,'No se pudo copiar');}});
+
+    els.processBtn.addEventListener('click',processAudio);
+    els.processAnotherBtn.addEventListener('click',()=>{resetFileState();window.scrollTo({top:0,behavior:'smooth'});});
+    els.closeError.addEventListener('click',()=>hideToast(els.errorToast));
+    els.closeSuccess.addEventListener('click',()=>hideToast(els.successToast));
+
+    function init(){ const u=loadSession(); u?showApp(u):showLogin(); updatePlaybackSpeed(); updBass(); els.volumeValue.textContent=els.volume.value+'%'; setPresetActive(1); if(!u)setTimeout(()=>els.loginInput.focus(),100); }
+    init();
+  </script>
+</body>
+</html>
